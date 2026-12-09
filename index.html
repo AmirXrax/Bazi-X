@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#08111f" />
+  <title>X GAME | Online Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <style>
+    :root{--bg:#07101d;--panel:rgba(9,19,34,.88);--panel2:rgba(15,29,49,.94);--line:rgba(146,185,224,.17);--text:#eef6ff;--muted:#9aadc3;--cyan:#4bd4ff;--gold:#ffd66b;--pink:#ff638d;--green:#58e6a6;--red:#ff637b}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--text);background:#162840;transition:.16s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.primary{background:linear-gradient(135deg,#1679a9,#2252a3);border-color:#4bd4ff66;box-shadow:0 7px 24px #1296dc22}.gold{background:linear-gradient(135deg,#8b6920,#5d481c);border-color:#ffdc7a66}.danger{background:#4a2030;border-color:#ff638d66}.ghost{background:rgba(16,32,52,.74)}
+    #scene{position:fixed;inset:0;z-index:0}#scene canvas{display:block;width:100%;height:100%}.shade{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 40%,rgba(3,8,16,.48) 100%)}
+    .topbar{position:fixed;top:12px;left:14px;right:14px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.brand,.statusbar,.top-actions{pointer-events:auto}.brand{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 14px;backdrop-filter:blur(15px)}.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#45d8ff,#2252a3);font-weight:900;color:#06101d;font-size:20px;box-shadow:0 0 24px #36cfff44}.brand strong{font-size:17px;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:-3px}.statusbar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.chip{padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(15px);font-size:12px;white-space:nowrap}.chip b{color:var(--cyan);font-variant-numeric:tabular-nums}.top-actions{display:flex;gap:7px}.iconbtn{padding:9px 11px;background:var(--panel);backdrop-filter:blur(12px)}
+    .leftpanel,.rightpanel{position:fixed;z-index:4;top:80px;bottom:16px;width:260px;display:flex;flex-direction:column;gap:10px;pointer-events:none}.leftpanel{right:14px}.rightpanel{left:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:13px;backdrop-filter:blur(16px);box-shadow:0 10px 35px #0004;pointer-events:auto;min-height:0}.panel h3{font-size:13px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--muted)}.roster{overflow:auto;max-height:40vh;display:flex;flex-direction:column;gap:6px}.playerrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#ffffff08;font-size:11px}.dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}.number{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800}.rowgrow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{font-size:9px;padding:2px 6px;border-radius:6px;background:#17364c;color:#8de4ff}.panel-spacer{flex:1}.chatbox{display:flex;flex-direction:column;min-height:150px;flex:1}.messages{overflow:auto;display:flex;flex-direction:column;gap:7px;flex:1;min-height:70px;padding:4px 1px}.msg{font-size:11px;line-height:1.5;overflow-wrap:anywhere}.msg b{color:#75dcff;margin-left:5px}.chatform{display:flex;gap:5px;margin-top:8px}.chatform input{min-width:0;flex:1;background:#091626;border:1px solid var(--line);color:white;border-radius:10px;padding:8px 9px;outline:none;font-size:11px}.chatform button{padding:7px 10px;font-size:11px}.voice-note{font-size:9px;color:var(--muted);margin-top:7px;line-height:1.7}
+    .bottomhint{position:fixed;z-index:3;bottom:15px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:30px;background:#081523bb;border:1px solid var(--line);font-size:10px;color:#c4d5e7;backdrop-filter:blur(12px);white-space:nowrap;pointer-events:none}
+    .overlay{position:fixed;inset:0;z-index:10;background:rgba(2,7,14,.73);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}.overlay.show{display:flex}.modal{width:min(700px,100%);max-height:min(88vh,800px);overflow:auto;border-radius:22px;background:linear-gradient(150deg,#12253d,#091522);border:1px solid #a6dfff2c;box-shadow:0 25px 90px #0009;padding:22px}.modalhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:15px}.modal h2{font-size:23px;margin:0}.modal p{color:var(--muted);font-size:12px;line-height:1.9;margin:6px 0}.close{width:34px;height:34px;padding:0;border-radius:10px}.loginbox{width:min(420px,100%)}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:11px;color:#b8c9dc}.field input,.field select{background:#071321;color:white;border:1px solid var(--line);border-radius:11px;padding:11px;outline:none}.votegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.season{padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;background:#10233a}.season strong{font-size:18px}.season small{font-size:9px;color:var(--muted)}.season.selected{border-color:var(--cyan);background:#123b51;box-shadow:inset 0 0 0 1px #4bd4ff55}.customgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.swatches{display:flex;gap:9px;align-items:center}.swatches input{width:44px;height:36px;padding:2px}.preview{height:98px;border:1px dashed var(--line);border-radius:13px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:11px}.previewman{width:34px;height:52px;border-radius:11px 11px 7px 7px;background:var(--cyan);position:relative}.previewman:before{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#e5bd9b;top:-20px;left:6px}
+    .gamecard{width:min(520px,100%);text-align:center}.gameindex{color:var(--cyan);font-size:11px;font-weight:700}.gamecard h2{font-size:27px;margin:4px 0}.game-desc{font-size:13px!important;color:#c1d2e3!important}.progressbar{height:8px;border-radius:10px;background:#ffffff13;overflow:hidden;margin:15px 0}.progressbar div{height:100%;width:0;background:linear-gradient(90deg,#39bfff,#67e8bd);transition:width .2s}.taskcontrols{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 7px}.taskcontrols button{min-width:90px}.lightstatus{font-weight:900;font-size:23px;padding:11px;border-radius:13px;margin:9px 0}.lightstatus.green{background:#0d4a3b;color:#6effbd}.lightstatus.red{background:#511c2d;color:#ff8195}.roulettegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.roulettegrid button{font-size:19px;padding:15px}.notice{position:fixed;z-index:20;top:82px;left:50%;transform:translateX(-50%);background:#102941;border:1px solid #4bd4ff55;border-radius:13px;padding:10px 16px;box-shadow:0 8px 25px #0008;font-size:12px;display:none;max-width:min(90vw,550px);text-align:center}.notice.show{display:block}.resultname{font-size:27px;color:var(--gold);font-weight:900;margin:12px 0}.hidden{display:none!important}
+    @media(max-width:800px){.leftpanel,.rightpanel{width:205px;top:72px;bottom:62px}.rightpanel{left:8px}.leftpanel{right:8px}.panel{padding:10px}.statusbar{position:absolute;top:58px;left:0;right:0}.topbar{top:8px;left:8px;right:8px}.brand{padding:6px 10px}.brand strong{font-size:14px}.chip{padding:6px 9px;font-size:10px}.top-actions button{font-size:10px;padding:7px}.bottomhint{bottom:8px;font-size:9px}.chatbox{min-height:120px}.roster{max-height:27vh}}
+    @media(max-width:540px){.leftpanel{width:150px;top:106px;bottom:54px}.rightpanel{width:150px;top:106px;bottom:54px}.panel h3{font-size:11px}.playerrow{font-size:9px;padding:5px}.tag{display:none}.chatbox{min-height:120px}.panel{border-radius:13px}.messages{font-size:9px}.chip:nth-child(3){display:none}.modal{padding:16px;border-radius:17px}.modal h2{font-size:19px}.votegrid{grid-template-columns:repeat(2,1fr)}.customgrid{grid-template-columns:1fr}.bottomhint{white-space:normal;text-align:center;width:90%}}
+  </style>
+</head>
+<body>
+  <div id="scene"></div><div class="shade"></div>
+  <header class="topbar">
+    <div class="brand"><div class="logo">X</div><div><strong>X GAME</strong><small>ONLINE SURVIVAL ARENA</small></div></div>
+    <div class="statusbar">
+      <div class="chip">وضعیت: <b id="phaseText">اتصال...</b></div>
+      <div class="chip">زمان: <b id="timerText">--:--</b></div>
+      <div class="chip">بازیکن: <b id="countText">0 / 100</b></div>
+      <div class="chip">فصل: <b id="seasonText">—</b></div>
+    </div>
+    <div class="top-actions"><button class="iconbtn" id="customOpen">شخصیت</button><button class="iconbtn" id="helpOpen">راهنما</button></div>
+  </header>
+
+  <aside class="leftpanel">
+    <section class="panel"><h3>بازیکنان لابی <span class="tag" id="rosterCount">0 / 100</span></h3><div class="roster" id="roster"></div></section>
+    <section class="panel"><h3>رأی فصل <span class="tiny">تا شروع دور</span></h3><div id="voteSummary" class="tiny" style="line-height:2.1">هنوز رأی ثبت نشده.</div><button class="primary" id="voteOpen" style="width:100%;margin-top:8px">رأی دادن به فصل</button></section>
+  </aside>
+
+  <aside class="rightpanel">
+    <section class="panel chatbox"><h3>چت عمومی <span class="tag">LIVE</span></h3><div class="messages" id="messages"></div><form class="chatform" id="chatForm"><input id="chatInput" maxlength="240" placeholder="پیامت را بنویس..." autocomplete="off"><button class="primary">ارسال</button></form><div class="voice-note">گفت‌وگوی صوتی آزمایشی: حداکثر ۴ ارتباط نزدیک برای کاهش فشار سرور.</div><button id="voiceBtn" class="ghost" style="width:100%;margin-top:7px">🎙 فعال‌کردن ویس چت</button></section>
+    <section class="panel"><h3>کنترل‌ها</h3><div class="tiny" style="line-height:2">حرکت: <b>W A S D</b> یا فلش‌ها<br>تعامل: <b>E</b> یا دکمهٔ چالش<br>پرش: <b>Space</b><br>روی گوشی: از دکمه‌های حرکتی پایین استفاده کن.</div><div class="customgrid" style="margin-top:8px"><button class="ghost" id="upBtn">▲</button><button class="ghost" id="downBtn">▼</button><button class="ghost" id="leftBtn">◀</button><button class="ghost" id="rightBtn">▶</button></div></section>
+  </aside>
+  <div class="bottomhint" id="bottomHint">برای شروع، نامت را وارد کن؛ لابی هر ۱۲ دقیقه یک بار شروع می‌شود.</div>
+  <div class="notice" id="notice"></div>
+
+  <div class="overlay show" id="loginOverlay"><div class="modal loginbox"><div class="modalhead"><div><h2>ورود به X GAME</h2><p>برای ورود به لابی، شخصیتت را بساز.</p></div></div><div class="field"><label>نام بازیکن</label><input id="nameInput" maxlength="18" placeholder="مثلاً PlayerX" value="Player"></div><div class="field"><label>رنگ لباس</label><input id="colorInput" type="color" value="#39b7ff"></div><div class="field"><label>مدل لباس</label><select id="costumeInput"><option value="classic">کلاسیک</option><option value="sport">ورزشی</option><option value="neon">نئون</option></select></div><button class="primary" id="joinBtn" style="width:100%;padding:13px">ورود به لابی</button><p class="tiny" id="loginError"></p><p class="tiny">نسخهٔ آزمایشی آنلاین؛ برای بازی با دیگران باید سرور این پروژه روی اینترنت اجرا شود.</p></div></div>
+
+  <div class="overlay" id="voteOverlay"><div class="modal"><div class="modalhead"><div><h2>انتخاب فصل مسابقه</h2><p>در زمان لابی رأی بده. فصلی که بیشترین رأی را بیاورد انتخاب می‌شود.</p></div><button class="close" data-close="voteOverlay">✕</button></div><div class="votegrid" id="voteGrid"></div><p class="tiny" style="margin-top:12px">فصل ۲: هفت بازی ثابت • فصل‌های ۱، ۳ و ۴: هفت بازی تصادفی از فهرست همان فصل.</p></div></div>
+
+  <div class="overlay" id="customOverlay"><div class="modal"><div class="modalhead"><div><h2>تغییر شخصیت</h2><p>شمارهٔ بازیکنت تصادفی است و روی لباس نمایش داده می‌شود.</p></div><button class="close" data-close="customOverlay">✕</button></div><div class="customgrid"><div><div class="field"><label>رنگ لباس</label><div class="swatches"><input id="customColor" type="color" value="#39b7ff"><span class="tiny">رنگ لباس بازیکن</span></div></div><div class="field"><label>مدل لباس</label><select id="customCostume"><option value="classic">کلاسیک</option><option value="sport">ورزشی</option><option value="neon">نئون</option></select></div><button class="primary" id="saveCustom" style="width:100%">ذخیره تغییرات</button></div><div class="preview"><div class="previewman" id="previewMan"></div><span>پیش‌نمایش شخصیت</span></div></div></div></div>
+
+  <div class="overlay" id="gameOverlay"><div class="modal gamecard"><div class="gameindex" id="gameIndex">بازی ۱ از ۷</div><h2 id="gameTitle">آماده‌ای؟</h2><p class="game-desc" id="gameDesc"></p><div id="lightStatus" class="lightstatus hidden">چراغ سبز</div><div class="progressbar"><div id="taskProgress"></div></div><div class="tiny" id="taskProgressText">پیشرفت: ۰</div><div class="taskcontrols" id="taskControls"></div><p class="tiny" id="taskHint">برای انجام چالش از دکمه‌ها استفاده کن.</p></div></div>
+
+  <div class="overlay" id="resultOverlay"><div class="modal gamecard"><div class="gameindex">X GAME • پایان مسابقه</div><h2>مسابقه تمام شد!</h2><div class="resultname" id="resultName">برنده مشخص شد</div><p id="resultReason"></p><p class="tiny">سرور پس از اعلام نتیجه دوباره وارد لابی ۱۲ دقیقه‌ای می‌شود.</p></div></div>
+
+  <div class="overlay" id="helpOverlay"><div class="modal"><div class="modalhead"><div><h2>راهنمای X GAME</h2><p>قوانین نسخهٔ آزمایشی</p></div><button class="close" data-close="helpOverlay">✕</button></div><p>• هر لابی ۱۲ دقیقه باز است. فقط بازیکنان حاضر در زمان شروع وارد مسابقه می‌شوند؛ در زمان مسابقه ورود جدید بسته است.</p><p>• با رأی بازیکنان یک فصل انتخاب و ۷ بازی از فهرست آن انتخاب می‌شود. در فصل ۲ هر ۷ بازی فهرست اجرا می‌شوند.</p><p>• اگر بعد از بازی هفتم فقط یک نفر زنده باشد، همان بازیکن برنده است. اگر چند نفر باقی بمانند، مرحلهٔ «در طلایی» اجرا می‌شود و اولین نفری که به در برسد برنده است.</p><p>• حذف‌ها کارتونی و غیرگرافیکی هستند. «رولت ایرانی» در این نسخه فقط یک گردونهٔ نورانی خیالی است و هیچ وسیلهٔ خطرناک واقعی در بازی وجود ندارد.</p><p>• ویس چت با WebRTC آزمایشی است و برای میکروفون، سایت باید روی HTTPS یا localhost اجرا شود. نسخهٔ تولیدی ۱۰۰ نفره به سرویس صوتی اختصاصی (SFU) نیاز دارد.</p><p class="tiny">برای حرکت از WASD یا دکمه‌های روی صفحه استفاده کن. با E یا دکمهٔ چالش، مرحله را انجام بده.</p></div></div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    const $ = id => document.getElementById(id);
+    const socket = io({ autoConnect: true, transports: ['websocket','polling'] });
+    let joined = false, myId = null, myPlayer = null, myAlive = true, currentState = null;
+    let taskData = null, taskProgress = 0, taskGoal = 1, activeGame = null, rouletteSafe = null, bridgeStage = 0, sleepStage = 0, canSkip = false;
+    let voiceOn = false, localStream = null;
+    const peers = new Map();
+    const pressed = new Set();
+    const moveButtons = new Set();
+    const remoteMeshes = new Map();
+    let myMesh = null, lastMoveSend = 0;
+
+    // ---------- Three.js world ----------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x091626);
+    scene.fog = new THREE.Fog(0x091626, 35, 105);
+    const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 220);
+    camera.position.set(0,8,12);
+    const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    $('scene').appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0x9fdcff,0x182033,1.45));
+    const sun = new THREE.DirectionalLight(0xd8edff,2.1); sun.position.set(-18,28,15); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:0x14283c,roughness:.88,metalness:.1})); floor.rotation.x=-Math.PI/2; floor.position.y=-.08; floor.receiveShadow=true; scene.add(floor);
+    const grid = new THREE.GridHelper(120,60,0x2b7191,0x18354e); grid.position.y=-.045; scene.add(grid);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(17,.12,8,100),new THREE.MeshStandardMaterial({color:0x36c9ff,emissive:0x0b5477,emissiveIntensity:1.1})); ring.rotation.x=Math.PI/2; ring.position.y=.04; scene.add(ring);
+    const columns=[];
+    for(let i=0;i<24;i++){
+      const a=i/24*Math.PI*2, r=25;
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(.65,.8,5,8),new THREE.MeshStandardMaterial({color:i%2?0x234663:0x18334c,metalness:.35,roughness:.5}));
+      c.position.set(Math.cos(a)*r,2.5,Math.sin(a)*r);c.castShadow=true;c.receiveShadow=true;scene.add(c);columns.push(c);
+      const light=new THREE.PointLight(i%2?0x35caff:0xffcc66,1.3,10);light.position.set(c.position.x,4.3,c.position.z);scene.add(light);
+    }
+    const doorGroup = new THREE.Group();
+    const goldMat=new THREE.MeshStandardMaterial({color:0xffcf58,metalness:.75,roughness:.23,emissive:0x704400,emissiveIntensity:.5});
+    const darkMat=new THREE.MeshStandardMaterial({color:0x422c14,metalness:.4,roughness:.4});
+    const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(4.8,6.3,.6),goldMat);doorFrame.position.y=3.1;doorGroup.add(doorFrame);
+    const doorInside=new THREE.Mesh(new THREE.BoxGeometry(3.7,5.25,.67),new THREE.MeshStandardMaterial({color:0x13263c,emissive:0x9c6b1e,emissiveIntensity:.7,metalness:.3}));doorInside.position.set(0,3.05,.08);doorGroup.add(doorInside);
+    const doorTop=new THREE.Mesh(new THREE.BoxGeometry(5.8,.25,.95),goldMat);doorTop.position.set(0,6.45,0);doorGroup.add(doorTop);
+    doorGroup.position.set(0,0,-34);doorGroup.visible=false;scene.add(doorGroup);
+    const mazeBlocks=[];
+    for(let i=0;i<13;i++){
+      const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.7,1.2),new THREE.MeshStandardMaterial({color:0x21374b,roughness:.8}));
+      b.position.set((i%2?1:-1)*(4+(i%3)*2),1.35,-7-i*1.8);b.castShadow=true;b.receiveShadow=true;scene.add(b);mazeBlocks.push(b);
+    }
+    const makeAvatar=(data)=>{
+      const g=new THREE.Group();
+      const color=new THREE.Color(data.color||'#39b7ff');
+      const neon=data.costume==='neon';
+      const bodyMat=new THREE.MeshStandardMaterial({color,roughness:.45,metalness:data.costume==='sport'?.25:.05,emissive:neon?color:0x000000,emissiveIntensity:neon?.38:0});
+      const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.92,4,8),bodyMat);body.position.y=1.1;body.castShadow=true;g.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),new THREE.MeshStandardMaterial({color:0xe3b996,roughness:.8}));head.position.y=2.05;head.castShadow=true;g.add(head);
+      const badgeCanvas=document.createElement('canvas');badgeCanvas.width=128;badgeCanvas.height=64;const badgeCtx=badgeCanvas.getContext('2d');badgeCtx.fillStyle='#f5f8ff';badgeCtx.font='bold 46px Arial';badgeCtx.textAlign='center';badgeCtx.textBaseline='middle';badgeCtx.fillText(String(data.number??'--'),64,34);const badgeTex=new THREE.CanvasTexture(badgeCanvas);const shirtNumber=new THREE.Mesh(new THREE.PlaneGeometry(.58,.29),new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,depthWrite:false}));shirtNumber.position.set(0,1.28,.475);g.add(shirtNumber);
+      const legMat=new THREE.MeshStandardMaterial({color:data.costume==='sport'?0x111f37:0x202a39});
+      for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.2),legMat);leg.position.set(x,.35,0);g.add(leg)}
+      const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=96;
+      const ctx=labelCanvas.getContext('2d');ctx.fillStyle='rgba(4,10,19,.82)';ctx.roundRect(8,8,240,78,18);ctx.fill();ctx.fillStyle='#ffd66b';ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.fillText(String(data.number??'--'),128,43);ctx.fillStyle='#fff';ctx.font='24px Arial';ctx.fillText(String(data.name||'Player').slice(0,15),128,72);
+      const tex=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(2.6,.98,1);sprite.position.y=2.9;g.add(sprite);
+      g.userData.body=body;g.userData.data=data;return g;
+    };
+    let worldPosition=new THREE.Vector3(0,0,0);
+    const updateAvatar=(mesh,data)=>{mesh.userData.data=data;mesh.userData.body.material.color.set(data.color||'#39b7ff');mesh.userData.body.material.emissive.set(data.costume==='neon'?(data.color||'#39b7ff'):0x000000);};
+    const addRemote=(p)=>{if(p.id===myId)return;let m=remoteMeshes.get(p.id);if(!m){m=makeAvatar(p);scene.add(m);remoteMeshes.set(p.id,m)}m.position.set(p.x||0,0,p.z||0);updateAvatar(m,p)};
+    const removeRemote=id=>{const m=remoteMeshes.get(id);if(m){scene.remove(m);remoteMeshes.delete(id)}};
+    const setMyPlayer=p=>{myPlayer=p;myId=p.id;myAlive=true;removeRemote(p.id);if(myMesh)scene.remove(myMesh);myMesh=makeAvatar(p);scene.add(myMesh);worldPosition.set(p.x||0,0,p.z||0);myMesh.position.copy(worldPosition)};
+    const render=()=>{requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.05);if(joined&&myPlayer&&myAlive&&currentState&&['lobby','game','golden'].includes(currentState.phase)){
+        let dx=0,dz=0; if(pressed.has('w')||pressed.has('arrowup')||moveButtons.has('up'))dz-=1;if(pressed.has('s')||pressed.has('arrowdown')||moveButtons.has('down'))dz+=1;if(pressed.has('a')||pressed.has('arrowleft')||moveButtons.has('left'))dx-=1;if(pressed.has('d')||pressed.has('arrowright')||moveButtons.has('right'))dx+=1;
+        if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;worldPosition.x+=dx*8*dt;worldPosition.z+=dz*8*dt;worldPosition.x=Math.max(-42,Math.min(42,worldPosition.x));worldPosition.z=Math.max(-42,Math.min(42,worldPosition.z));myMesh.position.copy(worldPosition);myMesh.rotation.y=Math.atan2(dx,dz);}
+        camera.position.lerp(new THREE.Vector3(worldPosition.x,worldPosition.y+7.4,worldPosition.z+10.5),.08);camera.lookAt(worldPosition.x,1.3,worldPosition.z-1.5);
+        const now=performance.now();if(now-lastMoveSend>200){socket.emit('move',{x:worldPosition.x,z:worldPosition.z});lastMoveSend=now;}
+      } else {camera.position.lerp(new THREE.Vector3(0,18,31),.025);camera.lookAt(0,0,0)}
+      for(const [id,m] of remoteMeshes){const p=currentState?.players?.find(x=>x.id===id);if(p){m.position.x=THREE.MathUtils.lerp(m.position.x,p.x||0,.18);m.position.z=THREE.MathUtils.lerp(m.position.z,p.z||0,.18)}}
+      renderer.render(scene,camera)};
+    const clock=new THREE.Clock();render();
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+    // ---------- UI & lobby ----------
+    function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
+    function notify(text){const n=$('notice');n.textContent=text;n.classList.add('show');clearTimeout(notify.t);notify.t=setTimeout(()=>n.classList.remove('show'),3500)}
+    function phaseLabel(p){return ({lobby:'لابی',intro:'آماده‌سازی',game:'در حال بازی',golden:'در طلایی',result:'نتیجه'})[p]||p}
+    function fmt(s){s=Math.max(0,s|0);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+    function renderVoteGrid(){const counts=currentState?.votes||{};$('voteGrid').innerHTML='';for(let s=1;s<=4;s++){const b=document.createElement('button');b.className='season';b.innerHTML=`<strong>فصل ${s}</strong><small>${s===2?'۷ بازی':s===1?'۸ بازی قابل قرعه‌کشی':s===3?'۱۰ بازی قابل قرعه‌کشی':'۹ بازی قابل قرعه‌کشی'}</small><span class="tag">${counts[s]||0} رأی</span>`;b.onclick=()=>{socket.emit('vote-season',s);hide('voteOverlay')};$('voteGrid').appendChild(b)}}
+    function renderRoster(players){$('roster').innerHTML='';for(const p of players.slice(0,100)){const row=document.createElement('div');row.className='playerrow';const dot=document.createElement('span');dot.className='dot';dot.style.background=p.color;dot.style.color=p.color;const name=document.createElement('span');name.className='rowgrow';name.textContent=p.name;const no=document.createElement('span');no.className='number';no.textContent='#'+p.number;row.append(dot,name,no);$('roster').appendChild(row)}$('rosterCount').textContent=`${players.length} / 100`}
+    function updateState(s){currentState=s;if(s.phase==='lobby')myAlive=true;for(const p of (s.players||[]))addRemote(p);$('phaseText').textContent=phaseLabel(s.phase);$('timerText').textContent=fmt(s.remainingSeconds);$('countText').textContent=`${s.playerCount} / ${s.maxPlayers}`;$('seasonText').textContent=s.season?`فصل ${s.season}`:'—';renderRoster(s.players||[]);$('voteSummary').innerHTML=[1,2,3,4].map(n=>`فصل ${n}: <b>${s.votes?.[n]||0}</b> رأی`).join('<br>');renderVoteGrid();
+      if(s.phase==='golden'){doorGroup.visible=true;$('bottomHint').textContent='در طلایی را پیدا کن؛ با WASD به سمت در طلایی حرکت کن!'}else if(s.phase==='lobby'){$('bottomHint').textContent='لابی باز است؛ رأی فصل بده و شخصیتت را تغییر بده.';doorGroup.visible=false}else if(s.phase==='game'){$('bottomHint').textContent='چالش را انجام بده؛ ورود بازیکن جدید تا پایان مسابقه بسته است.'}else if(s.phase==='intro'){$('bottomHint').textContent='بازیکنان لابی وارد مسابقه می‌شوند...'}else if(s.phase==='result'){$('bottomHint').textContent='مسابقه تمام شد؛ لابی بعدی به‌زودی باز می‌شود.'}}
+    $('joinBtn').onclick=()=>{const name=$('nameInput').value.trim()||'Player';socket.emit('join',{name,color:$('colorInput').value,costume:$('costumeInput').value});$('joinBtn').disabled=true;$('loginError').textContent='در حال اتصال به لابی...'};
+    $('voteOpen').onclick=()=>{if(currentState?.phase!=='lobby')return notify('رأی‌گیری فقط در لابی فعال است.');renderVoteGrid();show('voteOverlay')};
+    $('customOpen').onclick=()=>{if(!joined)return notify('اول وارد لابی شو.');if(currentState?.phase!=='lobby')return notify('تغییر شخصیت فقط در لابی فعال است.');$('customColor').value=myPlayer?.color||'#39b7ff';$('customCostume').value=myPlayer?.costume||'classic';$('previewMan').style.background=$('customColor').value;show('customOverlay')};
+    $('customColor').oninput=()=>{$('previewMan').style.background=$('customColor').value};
+    $('saveCustom').onclick=()=>{socket.emit('customize',{color:$('customColor').value,costume:$('customCostume').value});hide('customOverlay')};
+    $('helpOpen').onclick=()=>show('helpOverlay');document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+    $('chatForm').onsubmit=e=>{e.preventDefault();if(!$('chatInput').value.trim())return;socket.emit('chat',$('chatInput').value);$('chatInput').value=''};
+    function addMessage(m){const d=document.createElement('div');d.className='msg';const b=document.createElement('b');b.textContent=`#${m.number} ${m.name}:`;const span=document.createElement('span');span.textContent=m.message;d.append(b,span);$('messages').appendChild(d);while($('messages').children.length>80)$('messages').firstChild.remove();$('messages').scrollTop=$('messages').scrollHeight}
+    for(const [id,dir] of [['upBtn','up'],['downBtn','down'],['leftBtn','left'],['rightBtn','right']]){const el=$(id);el.onpointerdown=e=>{e.preventDefault();moveButtons.add(dir)};el.onpointerup=el.onpointerleave=()=>moveButtons.delete(dir)}
+    addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','e'].includes(k)){e.preventDefault();pressed.add(k);if(k==='e')doAction();if(k===' '&&activeGame==='jump-clock')doTask({action:'jump'})}});
+    addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));
+
+    // ---------- Challenge controls ----------
+    function resetTaskUI(data){taskData=data;activeGame=data.game;taskProgress=0;taskGoal=data.info.goal;bridgeStage=0;sleepStage=0;rouletteSafe=null;canSkip=false;$('gameIndex').textContent=`بازی ${data.index} از ${data.total}`;$('gameTitle').textContent=data.info.title;$('gameDesc').textContent=data.info.desc;$('taskProgress').style.width='0%';$('taskProgressText').textContent=`پیشرفت: ۰ / ${taskGoal}`;$('taskHint').textContent='برای انجام چالش از دکمه‌های زیر استفاده کن.';$('taskControls').innerHTML='';$('lightStatus').classList.add('hidden');
+      const add=(label,fn,klass='primary')=>{const b=document.createElement('button');b.textContent=label;b.className=klass;b.onclick=fn;$('taskControls').appendChild(b);return b};
+      if(data.info.type==='roulette'){const grid=document.createElement('div');grid.className='roulettegrid';for(let i=0;i<6;i++){const b=document.createElement('button');b.textContent=['✦','✧','✹','✷','✺','✧'][i];b.title=`نشان ${i+1}`;b.onclick=()=>doTask({choice:i});grid.appendChild(b)}$('taskControls').appendChild(grid);$('taskHint').textContent='یکی از شش نشان نورانی را انتخاب کن؛ این فقط یک بازی شانسی خیالی است.'}
+      else if(data.info.type==='bridge'){add('← سمت چپ',()=>doTask({choice:'left'}));add('سمت راست →',()=>doTask({choice:'right'}));$('taskHint').textContent='در هر بخش، یکی از دو مسیر را انتخاب کن.'}
+      else if(data.info.type==='sleep'){add('😴 وانمود کن خوابیدی',()=>doTask({choice:'sleep'}));add('👀 بیدار شو',()=>doTask({choice:'wake'}));$('taskHint').textContent=data.sleepSignal==='guard'?'نگهبان نزدیک است؛ وانمود کن خوابی.':'اتوبوس حرکت می‌کند؛ بیدار شو.'}
+      else if(data.info.type==='rps4'){for(const [v,l] of [['rock','✊ سنگ'],['paper','✋ کاغذ'],['scissors','✌ قیچی']])add(l,()=>doTask({choice:v}))}
+      else if(data.info.type==='choice'){add('گزینه A',()=>doTask({choice:'A'}));add('گزینه B',()=>doTask({choice:'B'}))} else if(data.info.type==='jump'){add('پرش!  (Space)',()=>doTask({action:'jump'}));$('taskHint').textContent='شمارش ۲۴ ثانیه‌ای را زیر نظر بگیر و در لحظهٔ مناسب بپر.'}
+      else if(data.info.type==='skip'){$('taskHint').textContent='منتظر ظاهرشدن دکمهٔ ردکردن بمان.'}
+      else {add(data.info.button,()=>doTask({action:'step'}));$('taskHint').textContent='برای پیشروی می‌توانی E را هم فشار بدهی.'}
+      if(data.game==='red-green'){$('lightStatus').classList.remove('hidden');setLight(data.light)}
+      show('gameOverlay');
+    }
+    function setLight(light){const el=$('lightStatus');el.textContent=light==='green'?'● چراغ سبز':'● چراغ قرمز';el.className='lightstatus '+(light==='green'?'green':'red')}
+    function doTask(payload){if(!joined||!activeGame)return;if(activeGame==='jump-clock'&&payload.action==='jump'){const elapsed=30-(currentState?.remainingSeconds||30);if(elapsed<23||elapsed>25){notify('هنوز زمان پرش نرسیده؛ نزدیک ثانیهٔ ۲۴ بپر!');return}}socket.emit('task-action',payload)}
+    function doAction(){if(!activeGame)return;const type=taskData?.info?.type;if(type==='bridge')doTask({choice:Math.random()<.5?'left':'right'});else if(type==='sleep')doTask({choice:'sleep'});else doTask({action:'step'})}
+    function updateProgress(p){taskProgress=p.progress??taskProgress;$('taskProgress').style.width=`${Math.min(100,taskProgress/taskGoal*100)}%`;$('taskProgressText').textContent=`پیشرفت: ${taskProgress} / ${taskGoal}`;if(p.signal)$('taskHint').textContent=p.signal==='guard'?'نگهبان نزدیک است؛ وانمود کن خوابی.':'اتوبوس حرکت می‌کند؛ بیدار شو.'}
+
+    // ---------- Socket events ----------
+    socket.on('connect',()=>{if(!$('loginOverlay').classList.contains('show')&&!joined)notify('به سرور وصل شدی؛ نامت را وارد کن.')});
+    socket.on('welcome',data=>{joined=true;setMyPlayer(data.player);hide('loginOverlay');$('loginError').textContent='';$('joinBtn').disabled=false;updateState(data.state);notify(`خوش آمدی! شمارهٔ تو ${data.player.number} است.`)});
+    socket.on('join-rejected',msg=>{$('loginError').textContent=msg;$('joinBtn').disabled=false;notify(msg)});
+    socket.on('state',updateState);
+    socket.on('notice',notify);
+    socket.on('player-joined',({player})=>addRemote(player));
+    socket.on('player-customized',p=>{if(p.id===myId){myPlayer=p;if(myMesh)updateAvatar(myMesh,p)}else{addRemote(p)}});
+    socket.on('player-moved',p=>{const m=remoteMeshes.get(p.id);if(m){m.position.x=p.x;m.position.z=p.z}});
+    socket.on('player-left',id=>removeRemote(id));
+    socket.on('chat',addMessage);
+    socket.on('match-start',data=>{myAlive=true;activeGame=null;hide('voteOverlay');const names={'x-duty':'ایکس دیوتی','red-green':'چراغ قرمز، چراغ سبز','hide-seek':'قایم‌موشک','jump-clock':'ساعت پرش','chess':'شطرنج','rps4':'سنگ کاغذ قیچی ۴ نفره','x-run':'ایکس ران','gta-tag':'جی‌تی‌ای کیل','iranian-roulette':'رولت ایرانی','crooked-bridge':'پل صراط الکجکی','sleepy-bus':'بخواب خوابت می‌بره','one-laptop':'یه لپ‌تاپ دو نفر','dig-out':'بکن برو بیرون','skip-ad':'سعی کن رد کنی'};const list=data.games.map(g=>names[g]||g).join(' • ');$('bottomHint').textContent=`فصل ${data.season} | ترتیب ۷ بازی: ${list}`;notify(`فصل ${data.season} انتخاب شد؛ ${data.participants} بازیکن وارد مسابقه شدند.`);});
+    socket.on('game-start',data=>{doorGroup.visible=false;resetTaskUI(data);notify(`شروع بازی ${data.index} از ۷`)});
+    socket.on('light-change',setLight);
+    socket.on('task-progress',updateProgress);
+    socket.on('task-complete',data=>{notify(data.message);$('taskHint').textContent=data.message;$('taskControls').querySelectorAll('button').forEach(b=>b.disabled=true)});
+    socket.on('eliminated',data=>{myAlive=false;hide('gameOverlay');activeGame=null;notify(data.reason+' تماشاگر مسابقه شدی.');$('bottomHint').textContent='حذف شدی؛ تا اعلام برنده مسابقه را تماشا کن.'});
+    socket.on('game-ended',data=>{hide('gameOverlay');activeGame=null;notify(`پایان بازی؛ ${data.eliminated} نفر حذف شدند و ${data.aliveCount} نفر باقی ماندند.`)});
+    socket.on('skip-ad-show',()=>{if(activeGame!=='skip-ad')return;canSkip=true;socket.emit('skip-ad-ready');$('taskControls').innerHTML='';const b=document.createElement('button');b.className='primary';b.textContent='⏭ رد کردن تبلیغ';b.onclick=()=>doTask({action:'skip'});$('taskControls').appendChild(b);$('taskHint').textContent='دکمه ظاهر شد؛ سریع ردش کن!'});
+    socket.on('golden-start',data=>{hide('gameOverlay');activeGame='golden-door';doorGroup.visible=true;notify('در طلایی باز شد! به سمت در حرکت کن.');$('bottomHint').textContent='در طلایی را پیدا کن؛ اولین بازیکن برنده می‌شود.'});
+    socket.on('match-result',data=>{hide('gameOverlay');activeGame=null;$('resultName').textContent=data.text;$('resultReason').textContent=data.reason||'';show('resultOverlay');setTimeout(()=>hide('resultOverlay'),9000)});
+    socket.on('player-alive',()=>{});
+
+    // ---------- WebRTC voice (small peer mesh prototype) ----------
+    async function refreshVoicePeers(ids){if(!voiceOn)return;const wanted=ids.filter(id=>id!==myId).sort().slice(0,4);for(const [id,pc] of peers){if(!wanted.includes(id)){pc.close();peers.delete(id)}}for(const id of wanted){if(!peers.has(id))await createPeer(id,myId>id)}}
+    async function createPeer(id,initiator){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});peers.set(id,pc);if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));pc.onicecandidate=e=>{if(e.candidate)socket.emit('voice-signal',{to:id,data:{candidate:e.candidate}})};pc.ontrack=e=>{let audio=document.getElementById('audio-'+id);if(!audio){audio=document.createElement('audio');audio.id='audio-'+id;audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio)}audio.srcObject=e.streams[0]};pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){pc.close();peers.delete(id)}};if(initiator){const offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit('voice-signal',{to:id,data:{description:pc.localDescription}})}}
+    socket.on('voice-roster',ids=>refreshVoicePeers(ids));
+    socket.on('voice-signal',async({from,data})=>{if(!voiceOn)return;let pc=peers.get(from);if(!pc)await createPeer(from,false);pc=peers.get(from);try{if(data.description){await pc.setRemoteDescription(data.description);if(data.description.type==='offer'){const answer=await pc.createAnswer();await pc.setLocalDescription(answer);socket.emit('voice-signal',{to:from,data:{description:pc.localDescription}})}}else if(data.candidate){await pc.addIceCandidate(data.candidate)}}catch(err){console.warn('voice signaling',err)}});
+    $('voiceBtn').onclick=async()=>{if(!voiceOn){try{localStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceOn=true;$('voiceBtn').textContent='🔴 خاموش‌کردن ویس چت';$('voiceBtn').classList.add('danger');socket.emit('voice-roster-request');notify('میکروفون روشن شد. ویس چت آزمایشی فعال است.');for(const id of [...remoteMeshes.keys()].sort().slice(0,4))if(!peers.has(id))await createPeer(id,myId>id)}catch(e){notify('دسترسی میکروفون ممکن نشد؛ سایت باید روی HTTPS باشد.')}}else{voiceOn=false;localStream?.getTracks().forEach(t=>t.stop());localStream=null;for(const [id,pc] of peers){pc.close();const a=document.getElementById('audio-'+id);if(a)a.remove()}peers.clear();$('voiceBtn').textContent='🎙 فعال‌کردن ویس چت';$('voiceBtn').classList.remove('danger');notify('ویس چت خاموش شد.')}};
+  </script>
+</body>
+</html>

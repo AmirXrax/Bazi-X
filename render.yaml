@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: x-game-online
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOBBY_SECONDS
+        value: "720"
